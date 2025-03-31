@@ -1,4 +1,5 @@
 export const COLOR_TONES = [100, 99, 95, 90, 80, 60, 50, 40, 30, 20, 10];
+export const TAILWIND_TONES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
 
 export const COLOR_SCHEMES = {
   primary: [

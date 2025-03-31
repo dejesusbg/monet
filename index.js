@@ -1,6 +1,6 @@
 const chroma = require("chroma-js");
 
-const { COLOR_SCHEMES, COLOR_TONES } = require("./constants");
+const { COLOR_SCHEMES, COLOR_TONES, TAILWIND_TONES } = require("./constants");
 
 class Theme {
   static #generatePalette(primary, secondary = null) {
@@ -8,7 +8,9 @@ class Theme {
 
     const hues = {
       primary: mainColor[0],
-      secondary: secondary ? chroma(secondary).get("hsl.h") : (mainColor[0] + 88) % 360,
+      secondary: secondary
+        ? chroma(secondary).get("hsl.h")
+        : (mainColor[0] + 88) % 360,
       tertiary: (mainColor[0] - 12) % 360,
       neutral: (mainColor[0] - 16) % 360,
       "neutral-variant": (mainColor[0] + 8) % 360,
@@ -33,7 +35,13 @@ class Theme {
           value: chroma(colorDetails).hex(),
         });
 
-        const overlays = this.#calculateOverlays(schemeName, colorDetails, mainColor, hue, COLOR_TONES[index]);
+        const overlays = this.#calculateOverlays(
+          schemeName,
+          colorDetails,
+          mainColor,
+          hue,
+          COLOR_TONES[index]
+        );
         palette.push(...overlays);
       });
     }
@@ -45,17 +53,25 @@ class Theme {
     const getOverlay = (alpha, elevation) => {
       let overlay = {
         h: hue,
-        s: source.s * 0.9 + (backdrop[1] - source.s) * (1 - alpha) * alpha * 0.20833333,
-        l: source.l * 0.957142857 + (backdrop[2] - source.l) * (1 - alpha) * alpha * 0.77,
+        s:
+          source.s * 0.9 +
+          (backdrop[1] - source.s) * (1 - alpha) * alpha * 0.20833333,
+        l:
+          source.l * 0.957142857 +
+          (backdrop[2] - source.l) * (1 - alpha) * alpha * 0.77,
       };
 
-      overlay.l += source.l > 0.5 ? (elevation + 5.5) / 200 : (elevation + 1.5) / 150;
+      overlay.l +=
+        source.l > 0.5 ? (elevation + 5.5) / 200 : (elevation + 1.5) / 150;
       return overlay;
     };
 
     let overlays = [];
 
-    if (["neutral", "neutral-variant"].includes(name) && [10, 20, 30, 90, 99].includes(tone)) {
+    if (
+      ["neutral", "neutral-variant"].includes(name) &&
+      [10, 20, 30, 90, 99].includes(tone)
+    ) {
       for (let elevation = 1; elevation <= 5; elevation++) {
         const alpha = (elevation - 1) * 0.05;
         const overlay = getOverlay(alpha, elevation);
@@ -72,9 +88,13 @@ class Theme {
   }
 
   static #applyCSS(palette) {
-    const cssText = palette.map(({ name, tone, value }) => `--${name}-${tone}: ${value};`).join(" ");
+    const cssText = palette
+      .map(({ name, tone, value }) => `--${name}-${tone}: ${value};`)
+      .join(" ");
 
-    let style = document.getElementById("material-theme") || document.createElement("style");
+    let style =
+      document.getElementById("material-theme") ||
+      document.createElement("style");
     style.setAttribute("id", "material-theme");
     style.textContent = `body { ${cssText} }`;
 
@@ -89,14 +109,19 @@ class Theme {
       if (!tailwindColors[name]) {
         tailwindColors[name] = {};
       }
-      tailwindColors[name][tone] = value;
+
+      const index = COLOR_TONES.indexOf(tone);
+      const tailwindTone = TAILWIND_TONES[index];
+      tailwindColors[name][tailwindTone] = value;
     });
 
     return tailwindColors;
   }
 
   static applyDarkMode() {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
     const theme = localStorage.getItem("theme") || mediaQuery;
     document.body.className = theme;
     localStorage.setItem("theme", theme);
@@ -114,7 +139,9 @@ class Theme {
   }
 
   static toggle() {
-    const currentTheme = document.body.classList.contains("light") ? "dark" : "light";
+    const currentTheme = document.body.classList.contains("light")
+      ? "dark"
+      : "light";
     document.body.className = currentTheme;
     localStorage.setItem("theme", currentTheme);
   }
