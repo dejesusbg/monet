@@ -1,55 +1,92 @@
 # Monet
 
-Monet is a JavaScript library designed for generating dynamic color palettes based on Material Design 3 color schemes. Utilizing the chroma-js library, it creates versatile color variations, including overlays for neutral tones, and supports both CSS and Tailwind CSS output.
+A lightweight JavaScript library for generating dynamic color palettes based on the Material Design 3 color system. It can be used to create themes that adapt to a primary color, and it supports both CSS custom properties and Tailwind CSS.
 
-## Features
+## Usage
 
-- **Palette Generation**: Generate color palettes using primary and optional secondary colors.
-- **Color Schemes**: Complies with Material Design guidelines to provide various color schemes.
-- **Light/Dark Mode**: Automatically detects and applies themes based on user preferences.
-- **Overlays**: Calculates overlays for neutral and neutral-variant tones.
-- **Output Formats**: Outputs color palettes as CSS variables or Tailwind CSS configuration.
-
-## Installation
+You can install monet using npm:
 
 ```bash
 npm install dejesusbg/monet
 ```
 
-## Usage
-
-To generate a color palette and apply styles as CSS variables:
-
-### CSS Output
+To use monet with CSS custom properties, import the `Theme` class and call the `set` method with your primary color. This will generate a `<style>` tag in the document head with the color palette defined as CSS variables.
 
 ```javascript
-Theme.set("#123456", "#7890ab");
+import Theme from 'monet';
+
+// Generate and apply the color palette
+Theme.set('#6750A4'); // Use any valid CSS color
+
+// You can also provide an optional secondary color
+Theme.set('#6750A4', '#FF0000');
 ```
 
-This will create a `<style>` element in your document's `<head>` with CSS variables for the generated colors.
+The generated CSS variables will be available on the `body` element:
 
-### Tailwind Output
-
-In your `tailwind.config.js`, extend the theme like this:
-
-```javascript
-module.exports = {
-  theme: {
-    extend: {
-      colors: Theme.set("#123456", "#7890ab", "tailwind");
-    }
-  }
+```css
+body {
+  --primary-100: #ffffff;
+  --primary-99: #fef7ff;
+  /* ...and so on */
 }
 ```
 
-This adds the custom color variables for use in your Tailwind CSS build.
+You can then use these variables in your CSS:
 
-### Toggle Between Light and Dark Modes
+```css
+.my-element {
+  background-color: var(--primary-50);
+  color: var(--primary-900);
+}
+```
 
-To allow users to seamlessly switch between light and dark themes, you can use the `Theme.toggle()` method.
+### Tailwind CSS
 
-This function automatically adds or removes a class on the `<body>` element, effectively changing the theme. This approach ensures that your styles are applied consistently, enhancing the user experience while maintaining the integrity of your design.
+To use monet with Tailwind CSS V3, call the `set` method with the type parameter set to `'tailwind'`. This will return a configuration object that you can merge with your `tailwind.config.js`.
 
-## Inspiration
+```javascript
+// tailwind.config.js
+import Theme from 'monet';
 
-This library is inspired by my previous work, [dejesusbg/md3](https://github.com/dejesusbg/md3), where I explored Material Design principles in greater depth. Building on that foundation, the Theme Generator aims to simplify the process of creating customizable and responsive color schemes for modern web applications.
+const colors = Theme.set('#6750A4', null, 'tailwind');
+
+module.exports = {
+  content: [
+    "./src/**/*.{js,jsx,ts,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors,
+    },
+  },
+  plugins: [],
+}
+```
+
+## API
+
+### `Theme.set(primary, [secondary], [type])`
+
+*   `primary` (string): The primary color for the theme. Any valid CSS color format is accepted.
+*   `secondary` (string, optional): The secondary color for the theme.
+*   `type` (string, optional): The output format. Can be `'css'` (default) or `'tailwind'`.
+
+Returns an `HTMLStyleElement` when `type` is `'css'`, or a Tailwind CSS colors object when `type` is `'tailwind'`.
+
+### `Theme.toggle()`
+
+Toggles the theme between light and dark modes by adding or removing the `dark` class from the `body` element.
+
+```javascript
+import Theme from 'monet';
+
+// Set the initial theme
+Theme.set('#6750A4');
+
+// Toggle between light and dark mode
+const themeToggle = document.getElementById('theme-toggle');
+themeToggle.addEventListener('click', () => {
+  Theme.toggle();
+});
+```
