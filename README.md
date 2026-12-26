@@ -1,92 +1,85 @@
-# Monet
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/wordmark-dark.svg">
+    <img src="design/wordmark.svg" width="349" alt="monet">
+  </picture>
+</h1>
 
-A lightweight JavaScript library for generating dynamic color palettes based on the Material Design 3 color system. It can be used to create themes that adapt to a primary color, and it supports both CSS custom properties and Tailwind CSS.
+<p align="center"><b>Pick one colour, and get a whole palette.</b><br>For CSS and Tailwind, in the style of Material Design 3.</p>
 
-## Usage
+<p align="center">
+  <img src="design/demo.svg" width="480" alt="Five rows of eleven tones, from white to almost black, all made from one purple.">
+</p>
 
-You can install monet using npm:
 
-```bash
+Monet makes the colours of your website from a single one. You get 5 families of 11 tones that go well together, and a dark mode.
+
+## What you can do
+
+- Give it any colour: `#6750A4`, `tomato`, `rgb(103, 80, 164)`.
+- Add a second colour, if your brand has two.
+- Use the result as CSS variables, or as Tailwind colours.
+- Switch between light and dark. It remembers what the person chose.
+
+## Get Monet
+
+You need a project with a bundler, like webpack or esbuild.
+
+```sh
 npm install dejesusbg/monet
 ```
 
-To use monet with CSS custom properties, import the `Theme` class and call the `set` method with your primary color. This will generate a `<style>` tag in the document head with the color palette defined as CSS variables.
+## How to use it
 
-```javascript
-import Theme from 'monet';
+**With CSS.** Set your colour once, and use the variables anywhere:
 
-// Generate and apply the color palette
-Theme.set('#6750A4'); // Use any valid CSS color
+```js
+import Theme from "monet-css";
 
-// You can also provide an optional secondary color
-Theme.set('#6750A4', '#FF0000');
+Theme.set("#6750A4");
 ```
 
-The generated CSS variables will be available on the `body` element:
-
 ```css
-body {
-  --primary-100: #ffffff;
-  --primary-99: #fef7ff;
-  /* ...and so on */
+.card {
+  background: var(--primary-90);
+  color: var(--primary-10);
 }
 ```
 
-You can then use these variables in your CSS:
+**With Tailwind 3.** Ask for the colours in your `tailwind.config.js`:
 
-```css
-.my-element {
-  background-color: var(--primary-50);
-  color: var(--primary-900);
-}
-```
+```js
+import Theme from "monet-css";
 
-### Tailwind CSS
-
-To use monet with Tailwind CSS V3, call the `set` method with the type parameter set to `'tailwind'`. This will return a configuration object that you can merge with your `tailwind.config.js`.
-
-```javascript
-// tailwind.config.js
-import Theme from 'monet';
-
-const colors = Theme.set('#6750A4', null, 'tailwind');
+const colors = Theme.set("#6750A4", null, "tailwind");
 
 module.exports = {
-  content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
-  ],
-  theme: {
-    extend: {
-      colors,
-    },
-  },
-  plugins: [],
-}
+  content: ["./src/**/*.{js,jsx,ts,tsx}"],
+  theme: { extend: { colors } },
+};
 ```
 
-## API
+Then write `bg-primary-200` or `text-neutral-900`, as always.
 
-### `Theme.set(primary, [secondary], [type])`
+**For dark mode,** call `Theme.toggle()`. It puts `light` or `dark` as the class of `body`.
 
-*   `primary` (string): The primary color for the theme. Any valid CSS color format is accepted.
-*   `secondary` (string, optional): The secondary color for the theme.
-*   `type` (string, optional): The output format. Can be `'css'` (default) or `'tailwind'`.
+## The colours
 
-Returns an `HTMLStyleElement` when `type` is `'css'`, or a Tailwind CSS colors object when `type` is `'tailwind'`.
+- The families are `primary`, `secondary`, `tertiary`, `neutral` and `neutral-variant`.
+- In CSS, tones go from 100 (white) to 10 (almost black): 100, 99, 95, 90, 80, 60, 50, 40, 30, 20 and 10.
+- In Tailwind they use its own numbers, from 50 (white) to 950 (almost black).
+- In CSS, the neutral families also have tones for raised surfaces, like `--neutral-99-e1` to `--neutral-99-e5`.
 
-### `Theme.toggle()`
+## Questions
 
-Toggles the theme between light and dark modes by adding or removing the `dark` class from the `body` element.
+**Why is it `monet-css` in the import?** That's the name of the package. `dejesusbg/monet` is only where npm downloads it from.
 
-```javascript
-import Theme from 'monet';
+**Why does it fail when I run it with plain Node?** It needs a bundler. Tailwind 3 already includes what it needs to read your config.
 
-// Set the initial theme
-Theme.set('#6750A4');
+**Does `Theme.set` change my classes?** Yes. In CSS mode it replaces the classes of `body` with `light` or `dark`, so put your own classes somewhere else.
 
-// Toggle between light and dark mode
-const themeToggle = document.getElementById('theme-toggle');
-themeToggle.addEventListener('click', () => {
-  Theme.toggle();
-});
-```
+**Does it have types?** Yes, for TypeScript.
+
+## Want to help?
+
+[Open an issue](https://github.com/dejesusbg/monet/issues) if a colour looks wrong. To see Monet in use, look at [aura](https://github.com/dejesusbg/aura).
