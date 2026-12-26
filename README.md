@@ -25,6 +25,8 @@ Monet makes the colours of your website from a single one. You get 5 families of
 
 You need a project with a bundler, like webpack or esbuild.
 
+It isn't published on npm, so this installs it straight from GitHub:
+
 ```sh
 npm install dejesusbg/monet
 ```
@@ -72,7 +74,9 @@ Then write `bg-primary-200` or `text-neutral-900`, as always.
 
 ## Questions
 
-**Why is it `monet-css` in the import?** That's the name of the package. `dejesusbg/monet` is only where npm downloads it from.
+**Why can't I find it on npm?** It isn't there. `npm install dejesusbg/monet` downloads this repository, and `npm install monet-css` won't work.
+
+**Then why is it `monet-css` in the import?** That's the name written in its `package.json`, and it's the one your code uses.
 
 **Why does it fail when I run it with plain Node?** It needs a bundler. Tailwind 3 already includes what it needs to read your config.
 
@@ -83,3 +87,5 @@ Then write `bg-primary-200` or `text-neutral-900`, as always.
 ## Want to help?
 
 [Open an issue](https://github.com/dejesusbg/monet/issues) if a colour looks wrong. To see Monet in use, look at [aura](https://github.com/dejesusbg/aura).
+
+[MIT license](LICENSE)

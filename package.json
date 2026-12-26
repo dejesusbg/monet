@@ -5,7 +5,7 @@
   "types": "index.d.ts",
   "homepage": "https://github.com/dejesusbg/monet",
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "description": "",
   "dependencies": {
     "chroma-js": "^3.1.2"
